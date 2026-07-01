@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculator</title>
+  <style>
+    :root {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #121212;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .calculator {
+      width: min(380px, 90vw);
+      background: #1f1f1f;
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .display {
+      background: linear-gradient(180deg, #323232, #1a1a1a);
+      padding: 24px 20px;
+      text-align: right;
+      font-size: 2.5rem;
+      letter-spacing: 0.03em;
+      word-break: break-all;
+      min-height: 100px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 20px;
+      background: #151515;
+    }
+
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 20px 0;
+      font-size: 1.4rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+      color: #fff;
+      background: #2a2a2a;
+      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button.operator {
+      background: #ff9f0a;
+      color: #0f0f0f;
+    }
+
+    button.control {
+      background: #6a6a6a;
+    }
+
+    button.equal {
+      background: #0a84ff;
+      color: #fff;
+      grid-column: span 2;
+    }
+
+    button.zero {
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="display" id="display">0</div>
+    <div class="buttons">
+      <button class="control" data-action="clear">C</button>
+      <button class="control" data-action="delete">DEL</button>
+      <button class="operator" data-value="%">%</button>
+      <button class="operator" data-value="/">÷</button>
+      <button data-value="7">7</button>
+      <button data-value="8">8</button>
+      <button data-value="9">9</button>
+      <button class="operator" data-value="*">×</button>
+      <button data-value="4">4</button>
+      <button data-value="5">5</button>
+      <button data-value="6">6</button>
+      <button class="operator" data-value="-">−</button>
+      <button data-value="1">1</button>
+      <button data-value="2">2</button>
+      <button data-value="3">3</button>
+      <button class="operator" data-value="+">+</button>
+      <button class="zero" data-value="0">0</button>
+      <button data-value=".">.</button>
+      <button class="equal" data-action="calculate">=</button>
+    </div>
+  </div>
+  <script>
+    const display = document.getElementById('display');
+    let expression = '';
+
+    function updateDisplay(value) {
+      display.textContent = value || '0';
+    }
+
+    function appendValue(value) {
+      if (value === '.' && expression.slice(-1) === '.') return;
+      if (['+', '-', '*', '/', '%'].includes(value) && expression === '') return;
+      if (['+', '-', '*', '/', '%'].includes(value) && ['+', '-', '*', '/', '%'].includes(expression.slice(-1))) {
+        expression = expression.slice(0, -1) + value;
+      } else {
+        expression += value;
+      }
+      updateDisplay(expression);
+    }
+
+    function clearAll() {
+      expression = '';
+      updateDisplay('0');
+    }
+
+    function deleteLast() {
+      expression = expression.slice(0, -1);
+      updateDisplay(expression);
+    }
+
+    function calculate() {
+      if (!expression) return;
+      try {
+        const sanitized = expression.replace(/×/g, '*').replace(/÷/g, '/');
+        const result = Function('return ' + sanitized)();
+        expression = String(result);
+        updateDisplay(expression);
+      } catch (error) {
+        updateDisplay('Error');
+        expression = '';
+      }
+    }
+
+    document.querySelectorAll('button').forEach(button => {
+      button.addEventListener('click', () => {
+        const action = button.dataset.action;
+        const value = button.dataset.value;
+
+        if (action === 'clear') {
+          clearAll();
+        } else if (action === 'delete') {
+          deleteLast();
+        } else if (action === 'calculate') {
+          calculate();
+        } else if (value) {
+          appendValue(value);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
